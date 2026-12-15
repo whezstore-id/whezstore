@@ -7,15 +7,17 @@
   <meta name="theme-color" content="#0b1220">
   <title>WHEZSTORE | Fortnite Item Shop</title>
 
-@font-face {
-  font-family: "Burbank Big Condensed";
-  src: url("./Burbank-Big-Condensed-Black.ttf") format("truetype");
-  font-style: normal;
-  font-weight: 900;
-  font-display: swap;
-}
+
 
   <style>
+    @font-face {
+      font-family: "Burbank Big Condensed";
+      src: url("./Burbank-Big-Condensed-Black.ttf") format("truetype");
+      font-style: normal;
+      font-weight: 900;
+      font-display: swap;
+    }
+
     * {
       margin: 0;
       padding: 0;
@@ -26,6 +28,9 @@
 body {
   font-family: "Burbank Big Condensed", sans-serif;
   font-weight: 900;
+  font-size: 17px;
+  line-height: 1.5;
+  letter-spacing: 0.3px;
   background: #0b1220;
   color: white;
 }
@@ -49,8 +54,9 @@ select {
     }
 
     .logo {
-      font-size: 23px;
-      font-weight: 800;
+      font-size: 27px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
     }
 
     .logo span {
@@ -65,15 +71,30 @@ select {
     .contact a {
       background: #243650;
       color: white;
-      padding: 10px 14px;
+      padding: 11px 15px;
       border-radius: 8px;
       text-decoration: none;
-      font-size: 13px;
+      font-size: 15px;
+      line-height: 1.3;
       transition: 0.2s;
     }
 
     .contact a:hover {
       background: #345477;
+    }
+
+    .contact a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .contact a img {
+      width: 17px;
+      height: 17px;
+      display: block;
+      flex-shrink: 0;
     }
 
     .hero {
@@ -83,19 +104,24 @@ select {
 
     .tag {
       color: #55aaff;
-      font-size: 12px;
-      font-weight: bold;
-      letter-spacing: 2px;
+      font-size: 25px;
+      font-weight: 900;
+      letter-spacing: 1.2px;
+      line-height: 1.5;
     }
 
     .hero h1 {
-      font-size: 36px;
-      margin: 15px 0;
+      font-size: 46px;
+      line-height: 1.12;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      margin: 16px 0;
     }
 
     .hero p {
-      color: #91a2ba;
-      font-size: 14px;
+      color: #ffd000;
+      font-size: 20px;
+      line-height: 1.5;
     }
 
     main {
@@ -117,7 +143,8 @@ select {
       background: #15382f;
       padding: 8px 12px;
       border-radius: 20px;
-      font-size: 11px;
+      font-size: 13px;
+      line-height: 1.3;
       white-space: nowrap;
     }
 
@@ -133,20 +160,23 @@ select {
 
     #shopDate {
       color: #91a2ba;
-      font-size: 12px;
+      font-size: 14px;
+      line-height: 1.5;
       margin-bottom: 20px;
     }
 
     .search {
       width: 100%;
-      max-width: 380px;
-      padding: 14px;
+      max-width: 420px;
+      padding: 16px;
       margin-bottom: 20px;
       background: #111c2e;
       border: 1px solid #30425d;
       border-radius: 9px;
       color: white;
       outline: none;
+      font-size: 16px;
+      line-height: 1.4;
     }
 
     .search:focus {
@@ -161,14 +191,17 @@ select {
     }
 
     .category-btn {
-      padding: 10px 17px;
+      padding: 12px 18px;
       border: 1px solid #30425d;
       border-radius: 20px;
       background: #152238;
       color: #c4d0df;
       cursor: pointer;
-      font-size: 12px;
-      font-weight: bold;
+      font-size: 15px;
+      line-height: 1.2;
+      font-weight: 900;
+      letter-spacing: 0.2px;
+      text-transform: uppercase;
       transition: 0.2s;
     }
 
@@ -188,7 +221,10 @@ select {
     }
 
     .section-title {
-      font-size: 19px;
+      font-size: 26px;
+      line-height: 1.2;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
       margin-bottom: 16px;
       padding-left: 12px;
       border-left: 3px solid #55aaff;
@@ -247,7 +283,8 @@ select {
 
     .no-image {
       color: #91a2ba;
-      font-size: 12px;
+      font-size: 14px;
+      line-height: 1.4;
     }
 
     .product-info {
@@ -255,36 +292,44 @@ select {
     }
 
     .product-info h3 {
-      font-size: 16px;
-      margin-bottom: 10px;
+      font-size: 30px;
+      line-height: 1.12;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
     }
 
     .vbucks {
       color: #91a2ba;
-      font-size: 13px;
+      font-size: 15px;
+      line-height: 1.4;
       margin-bottom: 12px;
     }
 
     .price {
       color: #60adff;
-      font-size: 21px;
-      font-weight: bold;
+      font-size: 26px;
+      line-height: 1.15;
+      font-weight: 900;
+      letter-spacing: 0.2px;
     }
 
     .note {
       color: #7f91aa;
-      font-size: 11px;
-      margin-top: 7px;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-top: 8px;
     }
 
     /* COUNTDOWN TIMER */
 
     .leaving-timer {
       color: #f5c451;
-      font-size: 12px;
-      font-weight: bold;
-      margin-top: 12px;
-      line-height: 1.5;
+      font-size: 20px;
+      font-weight: 900;
+      margin-top: 13px;
+      line-height: 1.3;
+      letter-spacing: 1px;
     }
 
     .leaving-timer.expired {
@@ -318,7 +363,8 @@ select {
 
     footer p {
       color: #91a2ba;
-      font-size: 12px;
+      font-size: 14px;
+      line-height: 1.5;
       margin-top: 10px;
     }
 
@@ -333,7 +379,12 @@ select {
       }
 
       .hero h1 {
-        font-size: 28px;
+        font-size: 50px;
+        line-height: 1.2;
+      }
+
+      .hero p {
+        font-size: 15px;
       }
 
       .category-filters {
@@ -350,16 +401,37 @@ select {
 
     @media (max-width: 480px) {
       .products {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
       }
 
       .product-image {
-        height: 210px;
+        height: 160px;
       }
 
       .contact a {
-        padding: 9px;
-        font-size: 11px;
+        padding: 9px 10px;
+        font-size: 13px;
+      }
+
+      .product-info h3 {
+        font-size: 18px;
+      }
+
+      .vbucks {
+        font-size: 17px;
+      }
+
+      .price {
+        font-size: 30px;
+      }
+
+      .note {
+        font-size: 12px;
+      }
+
+      .leaving-timer {
+        font-size: 13px;
       }
     }
   </style>
@@ -375,20 +447,34 @@ select {
         href="https://www.instagram.com/whezstore/"
         target="_blank"
         rel="noopener noreferrer"
-      >Instagram</a>
+      >
+        <img
+          src="https://cdn.simpleicons.org/instagram/FFFFFF"
+          alt=""
+          aria-hidden="true"
+        >
+        Instagram
+      </a>
 
       <a
         href="https://wa.me/6289692786060"
         target="_blank"
         rel="noopener noreferrer"
-      >WhatsApp</a>
+      >
+        <img
+          src="https://cdn.simpleicons.org/whatsapp/FFFFFF"
+          alt=""
+          aria-hidden="true"
+        >
+        WhatsApp
+      </a>
     </div>
   </header>
 
   <section class="hero">
-    <div class="tag">FORTNITE DAILY ITEM SHOP</div>
+    <div class="tag">PRICELIST GIFT SKIN/ITEM BY WHEZSTORE</div>
     <h1>Today's Item Shop</h1>
-    <p>Discover today's Fortnite cosmetics and prices.</p>
+    <p>Untuk Order Langsung Klik WHATSAPP dipojok kanan atas</p>
   </section>
 
   <main>
