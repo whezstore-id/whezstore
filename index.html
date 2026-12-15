@@ -7,6 +7,10 @@
   <meta name="theme-color" content="#0b1220">
   <title>WHEZSTORE | Fortnite Item Shop</title>
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
+
   <style>
     * {
       margin: 0;
@@ -14,11 +18,20 @@
       box-sizing: border-box;
     }
 
-    body {
-      font-family: Arial, sans-serif;
-      background: #0b1220;
-      color: white;
-    }
+    
+body {
+  font-family: 'Lilita One', sans-serif;
+  background: #0b1220;
+  color: white;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
 
     header {
       background: #111c2e;
@@ -51,6 +64,11 @@
       border-radius: 8px;
       text-decoration: none;
       font-size: 13px;
+      transition: 0.2s;
+    }
+
+    .contact a:hover {
+      background: #345477;
     }
 
     .hero {
@@ -95,6 +113,7 @@
       padding: 8px 12px;
       border-radius: 20px;
       font-size: 11px;
+      white-space: nowrap;
     }
 
     .status.warning {
@@ -117,7 +136,7 @@
       width: 100%;
       max-width: 380px;
       padding: 14px;
-      margin-bottom: 25px;
+      margin-bottom: 20px;
       background: #111c2e;
       border: 1px solid #30425d;
       border-radius: 9px;
@@ -127,6 +146,36 @@
 
     .search:focus {
       border-color: #55aaff;
+    }
+
+    .category-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-bottom: 28px;
+    }
+
+    .category-btn {
+      padding: 10px 17px;
+      border: 1px solid #30425d;
+      border-radius: 20px;
+      background: #152238;
+      color: #c4d0df;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: bold;
+      transition: 0.2s;
+    }
+
+    .category-btn:hover {
+      border-color: #55aaff;
+      color: white;
+    }
+
+    .category-btn.active {
+      background: #2879c7;
+      border-color: #55aaff;
+      color: white;
     }
 
     .section {
@@ -149,6 +198,7 @@
     .product {
       background: #152238;
       border: 1px solid #263750;
+      border-top: 3px solid var(--rarity-color, #263750);
       border-radius: 12px;
       overflow: hidden;
       transition: 0.2s;
@@ -162,16 +212,32 @@
     .product-image {
       height: 220px;
       background: #202f46;
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
+      isolation: isolate;
     }
 
-    .product-image img {
+    .product-image .art-background {
+      position: absolute;
+      inset: -15px;
+      width: calc(100% + 30px);
+      height: calc(100% + 30px);
+      object-fit: cover;
+      filter: blur(18px) brightness(0.48);
+      transform: scale(1.05);
+      z-index: -1;
+    }
+
+    .product-image .main-art {
+      position: relative;
+      z-index: 1;
       width: 100%;
       height: 100%;
       object-fit: contain;
+      padding: 8px;
     }
 
     .no-image {
@@ -204,6 +270,20 @@
       color: #7f91aa;
       font-size: 11px;
       margin-top: 7px;
+    }
+
+    /* COUNTDOWN TIMER */
+
+    .leaving-timer {
+      color: #f5c451;
+      font-size: 12px;
+      font-weight: bold;
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+
+    .leaving-timer.expired {
+      color: #ff8585;
     }
 
     .message {
@@ -250,6 +330,17 @@
       .hero h1 {
         font-size: 28px;
       }
+
+      .category-filters {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 10px;
+        scrollbar-width: thin;
+      }
+
+      .category-btn {
+        flex-shrink: 0;
+      }
     }
 
     @media (max-width: 480px) {
@@ -275,9 +366,18 @@
     <div class="logo">WHEZ<span>STORE</span></div>
 
     <div class="contact">
-  <a href="https://www.instagram.com/whezstore/" target="_blank" rel="noopener noreferrer">Instagram</a>
-  <a href="https://wa.me/6289692786060" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-</div>
+      <a
+        href="https://www.instagram.com/whezstore/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >Instagram</a>
+
+      <a
+        href="https://wa.me/6289692786060"
+        target="_blank"
+        rel="noopener noreferrer"
+      >WhatsApp</a>
+    </div>
   </header>
 
   <section class="hero">
@@ -302,6 +402,8 @@
       placeholder="Search your favorite item..."
     >
 
+    <div class="category-filters" id="categoryFilters"></div>
+
     <div id="products"></div>
 
     <div class="message" id="message">
@@ -320,11 +422,16 @@
   </footer>
 
   <script>
+    // =====================================
     // PENGATURAN HARGA WHEZSTORE
-    // Isi nanti dengan tarif Rupiah per 100 V-Bucks.
+    // =====================================
+
     const RATE_PER_100_VBUCKS = 6000;
 
+    // =====================================
     // SUMBER DATA ITEM SHOP
+    // =====================================
+
     const API_URL = "https://itemshop.gg/api/v1/shop/fortnite";
 
     const products = document.getElementById("products");
@@ -333,8 +440,30 @@
     const shopDate = document.getElementById("shopDate");
     const search = document.getElementById("search");
     const attribution = document.getElementById("attribution");
+    const categoryFilters = document.getElementById("categoryFilters");
 
     let shopItems = [];
+    let selectedCategory = "All";
+
+    // =====================================
+    // DAFTAR KATEGORI
+    // =====================================
+
+    const CATEGORY_LIST = [
+      "All",
+      "Outfits",
+      "Emotes",
+      "Pickaxes",
+      "Gliders",
+      "Back Blings",
+      "Wraps",
+      "Bundles",
+      "Other Items"
+    ];
+
+    // =====================================
+    // FORMAT HARGA RUPIAH
+    // =====================================
 
     function formatRupiah(amount) {
       return new Intl.NumberFormat("id-ID", {
@@ -344,11 +473,104 @@
       }).format(amount);
     }
 
+    // =====================================
+    // COUNTDOWN MENINGGALKAN ITEM SHOP
+    // =====================================
+
+    function getLeavingTime(endTime) {
+      if (
+        endTime === null ||
+        endTime === undefined ||
+        endTime === ""
+      ) {
+        return "Waktu tidak tersedia";
+      }
+
+      let endTimestamp;
+
+      if (
+        typeof endTime === "number" ||
+        /^\d+$/.test(String(endTime))
+      ) {
+        const numericTime = Number(endTime);
+
+        endTimestamp = numericTime < 1e12
+          ? numericTime * 1000
+          : numericTime;
+      } else {
+        endTimestamp = new Date(endTime).getTime();
+      }
+
+      if (!Number.isFinite(endTimestamp)) {
+        return "Waktu tidak tersedia";
+      }
+
+      const remaining = endTimestamp - Date.now();
+
+      if (remaining <= 0) {
+        return "Sudah Meninggalkan Shop";
+      }
+
+      const totalMinutes = Math.floor(remaining / 60000);
+
+      const days = Math.floor(totalMinutes / 1440);
+      const hours = Math.floor((totalMinutes % 1440) / 60);
+      const minutes = totalMinutes % 60;
+
+      if (days > 0) {
+        return `${days} Hari ${hours} Jam`;
+      }
+
+      if (hours > 0) {
+        return `${hours} Jam ${minutes} Menit`;
+      }
+
+      if (minutes > 0) {
+        return `${minutes} Menit`;
+      }
+
+      return "Kurang dari 1 Menit";
+    }
+
+    function updateLeavingTimers() {
+      document.querySelectorAll("[data-leaves-at]").forEach(timer => {
+        const endTime = timer.dataset.leavesAt;
+
+        const result = getLeavingTime(endTime);
+
+        timer.textContent =
+          "⏳ Meninggalkan Shop dalam " + result;
+
+        if (result === "Sudah Meninggalkan Shop") {
+          timer.classList.add("expired");
+        } else {
+          timer.classList.remove("expired");
+        }
+      });
+    }
+
+    // Update setiap menit
+    setInterval(updateLeavingTimers, 60000);
+
+    // =====================================
+    // MENGAMBIL GAMBAR ITEM
+    // =====================================
+
     function getItemImage(item) {
+      return item.images?.render ||
+             item.images?.card ||
+             "";
+    }
+
+    function getBackgroundImage(item) {
       return item.images?.card ||
              item.images?.render ||
              "";
     }
+
+    // =====================================
+    // MENGAMBIL HARGA ASLI
+    // =====================================
 
     function getItemPrice(item) {
       const price = item.price;
@@ -364,6 +586,10 @@
       return price.amount.toLocaleString("id-ID") +
              " " + (price.currency || "V-Bucks");
     }
+
+    // =====================================
+    // MENGHITUNG HARGA JUAL
+    // =====================================
 
     function getSellingPrice(item) {
       const amount = item.price?.amount;
@@ -383,38 +609,159 @@
       );
     }
 
+    // =====================================
+    // MENGENALI KATEGORI ITEM
+    // =====================================
+
+    function getCategory(item) {
+      const type = (item.type || "").toLowerCase();
+
+      if (
+        item.bundle ||
+        type.includes("bundle") ||
+        type.includes("pack")
+      ) {
+        return "Bundles";
+      }
+
+      if (
+        type.includes("outfit") ||
+        type.includes("skin")
+      ) {
+        return "Outfits";
+      }
+
+      if (type.includes("emote")) {
+        return "Emotes";
+      }
+
+      if (
+        type.includes("pickaxe") ||
+        type.includes("harvesting tool")
+      ) {
+        return "Pickaxes";
+      }
+
+      if (type.includes("glider")) {
+        return "Gliders";
+      }
+
+      if (
+        type.includes("back bling") ||
+        type.includes("backbling")
+      ) {
+        return "Back Blings";
+      }
+
+      if (type.includes("wrap")) {
+        return "Wraps";
+      }
+
+      return "Other Items";
+    }
+
+    // =====================================
+    // MEMBUAT TOMBOL FILTER
+    // =====================================
+
+    function renderCategoryFilters() {
+      categoryFilters.innerHTML = "";
+
+      CATEGORY_LIST.forEach(category => {
+        const button = document.createElement("button");
+
+        button.className = "category-btn";
+        button.textContent =
+          category === "All" ? "All Items" : category;
+
+        if (selectedCategory === category) {
+          button.classList.add("active");
+        }
+
+        button.addEventListener("click", function () {
+          selectedCategory = category;
+
+          renderCategoryFilters();
+          applyFilters();
+        });
+
+        categoryFilters.appendChild(button);
+      });
+    }
+
+    // =====================================
+    // MEMBUAT KARTU PRODUK
+    // =====================================
+
     function createProductCard(item) {
       const name = item.name || "Fortnite Item";
       const image = getItemImage(item);
+      const backgroundImage = getBackgroundImage(item);
 
       const card = document.createElement("div");
       card.className = "product";
 
+      // WARNA RARITY
+      const rarityColor = item.rarity?.color;
+
+      if (
+        typeof rarityColor === "string" &&
+        /^#[0-9a-fA-F]{6}$/.test(rarityColor)
+      ) {
+        card.style.setProperty("--rarity-color", rarityColor);
+      }
+
+      // AREA GAMBAR
       const imageBox = document.createElement("div");
       imageBox.className = "product-image";
 
+      // BACKGROUND ARTWORK
+      if (backgroundImage) {
+        const backdrop = document.createElement("img");
+
+        backdrop.className = "art-background";
+        backdrop.src = backgroundImage;
+        backdrop.alt = "";
+        backdrop.setAttribute("aria-hidden", "true");
+
+        backdrop.onerror = function () {
+          backdrop.remove();
+        };
+
+        imageBox.appendChild(backdrop);
+      }
+
+      // GAMBAR UTAMA
       if (image) {
         const img = document.createElement("img");
+
+        img.className = "main-art";
         img.src = image;
         img.alt = name;
         img.loading = "lazy";
 
         img.onerror = function () {
-          imageBox.innerHTML = "";
+          img.remove();
+
           const placeholder = document.createElement("span");
           placeholder.className = "no-image";
           placeholder.textContent = "Image unavailable";
+
           imageBox.appendChild(placeholder);
         };
 
         imageBox.appendChild(img);
+
       } else {
         const placeholder = document.createElement("span");
+
         placeholder.className = "no-image";
         placeholder.textContent = "Image unavailable";
+
         imageBox.appendChild(placeholder);
       }
 
+      // INFORMASI PRODUK
       const info = document.createElement("div");
       info.className = "product-info";
 
@@ -439,21 +786,46 @@
       if (item.badge) details.push(item.badge);
       if (item.soldOut) details.push("Sold Out");
 
-      note.textContent = details.join(" • ") || "Fortnite Item";
+      note.textContent =
+        details.join(" • ") || "Fortnite Item";
 
-      info.append(title, vb, selling, note);
+      // COUNTDOWN TIMER
+      const timer = document.createElement("div");
+      timer.className = "leaving-timer";
+
+      const leavingTime =
+        item.availability?.until || item.sectionEndsAt || "";
+
+      timer.dataset.leavesAt = leavingTime;
+
+      const timerResult = getLeavingTime(leavingTime);
+
+      timer.textContent =
+        "⏳ Meninggalkan Shop dalam " + timerResult;
+
+      if (timerResult === "Sudah Meninggalkan Shop") {
+        timer.classList.add("expired");
+      }
+
+      info.append(title, vb, selling, note, timer);
+
       card.append(imageBox, info);
 
       return card;
     }
 
+    // =====================================
+    // MENAMPILKAN PRODUK
+    // =====================================
+
     function renderItems(items) {
       products.innerHTML = "";
 
       if (items.length === 0) {
-        message.textContent = shopItems.length === 0
-          ? "Belum ada item yang tersedia."
-          : "Item tidak ditemukan.";
+        message.textContent =
+          shopItems.length === 0
+            ? "Belum ada item yang tersedia."
+            : "Item tidak ditemukan.";
 
         message.style.display = "block";
         return;
@@ -461,11 +833,11 @@
 
       message.style.display = "none";
 
-      // Kelompokkan item berdasarkan section toko.
       const sections = new Map();
 
       items.forEach(item => {
-        const sectionName = item.sectionTitle || "Other Items";
+        const sectionName =
+          item.sectionTitle || "Other Items";
 
         if (!sections.has(sectionName)) {
           sections.set(sectionName, []);
@@ -494,6 +866,39 @@
       });
     }
 
+    // =====================================
+    // FILTER KATEGORI + PENCARIAN
+    // =====================================
+
+    function applyFilters() {
+      const keyword = search.value.toLowerCase().trim();
+
+      const filtered = shopItems.filter(item => {
+        const matchesCategory =
+          selectedCategory === "All" ||
+          getCategory(item) === selectedCategory;
+
+        const searchableText = [
+          item.name,
+          item.type,
+          item.rarity?.name,
+          item.sectionTitle,
+          item.badge
+        ].join(" ").toLowerCase();
+
+        const matchesSearch =
+          searchableText.includes(keyword);
+
+        return matchesCategory && matchesSearch;
+      });
+
+      renderItems(filtered);
+    }
+
+    // =====================================
+    // MEMUAT DATA ITEM SHOP
+    // =====================================
+
     async function loadShop() {
       try {
         status.textContent = "● LOADING";
@@ -502,19 +907,24 @@
         const response = await fetch(API_URL);
 
         if (!response.ok) {
-          throw new Error("API tidak dapat diakses. Status: " + response.status);
+          throw new Error(
+            "API tidak dapat diakses. Status: " +
+            response.status
+          );
         }
 
         const result = await response.json();
 
-        if (!result.data || !Array.isArray(result.data.sections)) {
+        if (
+          !result.data ||
+          !Array.isArray(result.data.sections)
+        ) {
           throw new Error("Format data Item Shop tidak sesuai.");
         }
 
         const data = result.data;
 
-        // Ambil semua item dari seluruh section yang sedang tersedia.
-        // Section upcoming tidak ditampilkan karena belum bisa dibeli.
+        // AMBIL ITEM YANG SEDANG TERSEDIA
         shopItems = [];
 
         data.sections.forEach(section => {
@@ -523,12 +933,13 @@
           (section.items || []).forEach(item => {
             shopItems.push({
               ...item,
-              sectionTitle: section.title || "Other Items"
+              sectionTitle: section.title || "Other Items",
+              sectionEndsAt: section.endsAt || null
             });
           });
         });
 
-        // Tampilkan tanggal toko.
+        // TANGGAL ITEM SHOP
         const dateParts = (data.shopDate || "").split("-");
 
         if (dateParts.length === 3) {
@@ -550,7 +961,7 @@
             " items";
         }
 
-        // Tampilkan status data.
+        // STATUS DATA
         if (data.stale === true) {
           status.textContent = "● STALE DATA";
           status.className = "status warning";
@@ -559,20 +970,26 @@
           status.className = "status";
         }
 
-        // Tampilkan sumber data resmi.
+        // SUMBER DATA ITEMSHOP.GG
         const attributionData = result.meta?.attribution;
 
         const sourceLink = document.createElement("a");
-        sourceLink.href = attributionData?.url || "https://itemshop.gg";
+
+        sourceLink.href =
+          attributionData?.url || "https://itemshop.gg";
+
         sourceLink.textContent =
           attributionData?.text || "Data from itemshop.gg";
+
         sourceLink.target = "_blank";
         sourceLink.rel = "noopener noreferrer";
 
         attribution.innerHTML = "";
         attribution.appendChild(sourceLink);
 
-        renderItems(shopItems);
+        // TAMPILKAN FILTER DAN PRODUK
+        renderCategoryFilters();
+        applyFilters();
 
       } catch (error) {
         status.textContent = "● ERROR";
@@ -587,29 +1004,18 @@
       }
     }
 
-    // FITUR PENCARIAN
-    search.addEventListener("input", function () {
-      const keyword = search.value.toLowerCase().trim();
+    // =====================================
+    // PENCARIAN
+    // =====================================
 
-      const filtered = shopItems.filter(item => {
-        const name = (item.name || "").toLowerCase();
-        const type = (item.type || "").toLowerCase();
-        const rarity = (item.rarity?.name || "").toLowerCase();
-        const section = (item.sectionTitle || "").toLowerCase();
+    search.addEventListener("input", applyFilters);
 
-        return (
-          name.includes(keyword) ||
-          type.includes(keyword) ||
-          rarity.includes(keyword) ||
-          section.includes(keyword)
-        );
-      });
+    // =====================================
+    // JALANKAN WEBSITE
+    // =====================================
 
-      renderItems(filtered);
-    });
-
-    // MUAT DATA ITEM SHOP
     loadShop();
+
   </script>
 
 </body>
