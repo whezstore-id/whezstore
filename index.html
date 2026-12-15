@@ -17,7 +17,7 @@
     body {
       font-family: Arial, sans-serif;
       background: #0b1220;
-      color: #fff;
+      color: white;
     }
 
     header {
@@ -33,7 +33,6 @@
     .logo {
       font-size: 23px;
       font-weight: 800;
-      letter-spacing: 1px;
     }
 
     .logo span {
@@ -46,11 +45,11 @@
     }
 
     .contact a {
-      color: white;
-      text-decoration: none;
       background: #243650;
+      color: white;
       padding: 10px 14px;
       border-radius: 8px;
+      text-decoration: none;
       font-size: 13px;
     }
 
@@ -77,7 +76,7 @@
     }
 
     main {
-      max-width: 1200px;
+      max-width: 1250px;
       margin: auto;
       padding: 25px 6% 65px;
     }
@@ -86,12 +85,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 25px;
       gap: 12px;
-    }
-
-    .shop-top h2 {
-      font-size: 21px;
+      margin-bottom: 20px;
     }
 
     .status {
@@ -100,6 +95,22 @@
       padding: 8px 12px;
       border-radius: 20px;
       font-size: 11px;
+    }
+
+    .status.warning {
+      color: #ffd166;
+      background: #453817;
+    }
+
+    .status.error {
+      color: #ff8585;
+      background: #451f2a;
+    }
+
+    #shopDate {
+      color: #91a2ba;
+      font-size: 12px;
+      margin-bottom: 20px;
     }
 
     .search {
@@ -112,6 +123,21 @@
       border-radius: 9px;
       color: white;
       outline: none;
+    }
+
+    .search:focus {
+      border-color: #55aaff;
+    }
+
+    .section {
+      margin-bottom: 35px;
+    }
+
+    .section-title {
+      font-size: 19px;
+      margin-bottom: 16px;
+      padding-left: 12px;
+      border-left: 3px solid #55aaff;
     }
 
     .products {
@@ -139,8 +165,18 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
+    }
+
+    .product-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .no-image {
       color: #91a2ba;
-      font-size: 13px;
+      font-size: 12px;
     }
 
     .product-info {
@@ -149,7 +185,7 @@
 
     .product-info h3 {
       font-size: 16px;
-      margin-bottom: 9px;
+      margin-bottom: 10px;
     }
 
     .vbucks {
@@ -170,11 +206,22 @@
       margin-top: 7px;
     }
 
-    .empty {
-      display: none;
+    .message {
       text-align: center;
       color: #91a2ba;
-      padding: 30px;
+      padding: 40px 10px;
+    }
+
+    .attribution {
+      margin-top: 25px;
+      text-align: center;
+      font-size: 11px;
+      color: #7f91aa;
+    }
+
+    .attribution a {
+      color: #55aaff;
+      text-decoration: none;
     }
 
     footer {
@@ -214,10 +261,6 @@
         height: 210px;
       }
 
-      header {
-        padding: 17px 5%;
-      }
-
       .contact a {
         padding: 9px;
         font-size: 11px;
@@ -244,55 +287,29 @@
   </section>
 
   <main>
+
     <div class="shop-top">
       <h2>Available Items</h2>
-      <div class="status">● PREVIEW</div>
+      <div class="status" id="status">● LOADING</div>
     </div>
+
+    <div id="shopDate">Mengambil data toko...</div>
 
     <input
       type="text"
       class="search"
       id="search"
-      placeholder="Search your favorite skin..."
+      placeholder="Search your favorite item..."
     >
 
-    <div class="products" id="products">
+    <div id="products"></div>
 
-      <div class="product" data-name="Demo Outfit">
-        <div class="product-image">ITEM IMAGE</div>
-        <div class="product-info">
-          <h3>Demo Outfit</h3>
-          <div class="vbucks">1.500 V-Bucks</div>
-          <div class="price">Harga segera</div>
-          <div class="note">Contoh produk</div>
-        </div>
-      </div>
-
-      <div class="product" data-name="Demo Emote">
-        <div class="product-image">ITEM IMAGE</div>
-        <div class="product-info">
-          <h3>Demo Emote</h3>
-          <div class="vbucks">500 V-Bucks</div>
-          <div class="price">Harga segera</div>
-          <div class="note">Contoh produk</div>
-        </div>
-      </div>
-
-      <div class="product" data-name="Demo Bundle">
-        <div class="product-image">ITEM IMAGE</div>
-        <div class="product-info">
-          <h3>Demo Bundle</h3>
-          <div class="vbucks">2.000 V-Bucks</div>
-          <div class="price">Harga segera</div>
-          <div class="note">Contoh produk</div>
-        </div>
-      </div>
-
+    <div class="message" id="message">
+      Menghubungkan ke Item Shop...
     </div>
 
-    <div class="empty" id="empty">
-      Item tidak ditemukan.
-    </div>
+    <div class="attribution" id="attribution"></div>
+
   </main>
 
   <footer id="kontak">
@@ -303,25 +320,296 @@
   </footer>
 
   <script>
+    // PENGATURAN HARGA WHEZSTORE
+    // Isi nanti dengan tarif Rupiah per 100 V-Bucks.
+    const RATE_PER_100_VBUCKS = null;
+
+    // SUMBER DATA ITEM SHOP
+    const API_URL = "https://itemshop.gg/api/v1/shop/fortnite";
+
+    const products = document.getElementById("products");
+    const message = document.getElementById("message");
+    const status = document.getElementById("status");
+    const shopDate = document.getElementById("shopDate");
     const search = document.getElementById("search");
-    const products = document.querySelectorAll(".product");
-    const empty = document.getElementById("empty");
+    const attribution = document.getElementById("attribution");
 
-    search.addEventListener("input", function () {
-      const keyword = search.value.toLowerCase();
-      let visible = 0;
+    let shopItems = [];
 
-      products.forEach(function (product) {
-        const name = product.dataset.name.toLowerCase();
-        const match = name.includes(keyword);
+    function formatRupiah(amount) {
+      return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        maximumFractionDigits: 0
+      }).format(amount);
+    }
 
-        product.style.display = match ? "" : "none";
+    function getItemImage(item) {
+      return item.images?.card ||
+             item.images?.render ||
+             "";
+    }
 
-        if (match) visible++;
+    function getItemPrice(item) {
+      const price = item.price;
+
+      if (!price) {
+        return "Harga tidak tersedia";
+      }
+
+      if (price.amount === null || price.amount === undefined) {
+        return price.label || "Harga tidak tersedia";
+      }
+
+      return price.amount.toLocaleString("id-ID") +
+             " " + (price.currency || "V-Bucks");
+    }
+
+    function getSellingPrice(item) {
+      const amount = item.price?.amount;
+      const currency = item.price?.currency;
+
+      if (
+        RATE_PER_100_VBUCKS === null ||
+        amount === null ||
+        amount === undefined ||
+        currency !== "V-Bucks"
+      ) {
+        return "Tarif belum diatur";
+      }
+
+      return formatRupiah(
+        Math.round(amount / 100 * RATE_PER_100_VBUCKS)
+      );
+    }
+
+    function createProductCard(item) {
+      const name = item.name || "Fortnite Item";
+      const image = getItemImage(item);
+
+      const card = document.createElement("div");
+      card.className = "product";
+
+      const imageBox = document.createElement("div");
+      imageBox.className = "product-image";
+
+      if (image) {
+        const img = document.createElement("img");
+        img.src = image;
+        img.alt = name;
+        img.loading = "lazy";
+
+        img.onerror = function () {
+          imageBox.innerHTML = "";
+          const placeholder = document.createElement("span");
+          placeholder.className = "no-image";
+          placeholder.textContent = "Image unavailable";
+          imageBox.appendChild(placeholder);
+        };
+
+        imageBox.appendChild(img);
+      } else {
+        const placeholder = document.createElement("span");
+        placeholder.className = "no-image";
+        placeholder.textContent = "Image unavailable";
+        imageBox.appendChild(placeholder);
+      }
+
+      const info = document.createElement("div");
+      info.className = "product-info";
+
+      const title = document.createElement("h3");
+      title.textContent = name;
+
+      const vb = document.createElement("div");
+      vb.className = "vbucks";
+      vb.textContent = getItemPrice(item);
+
+      const selling = document.createElement("div");
+      selling.className = "price";
+      selling.textContent = getSellingPrice(item);
+
+      const note = document.createElement("div");
+      note.className = "note";
+
+      const details = [];
+
+      if (item.type) details.push(item.type);
+      if (item.rarity?.name) details.push(item.rarity.name);
+      if (item.badge) details.push(item.badge);
+      if (item.soldOut) details.push("Sold Out");
+
+      note.textContent = details.join(" • ") || "Fortnite Item";
+
+      info.append(title, vb, selling, note);
+      card.append(imageBox, info);
+
+      return card;
+    }
+
+    function renderItems(items) {
+      products.innerHTML = "";
+
+      if (items.length === 0) {
+        message.textContent = shopItems.length === 0
+          ? "Belum ada item yang tersedia."
+          : "Item tidak ditemukan.";
+
+        message.style.display = "block";
+        return;
+      }
+
+      message.style.display = "none";
+
+      // Kelompokkan item berdasarkan section toko.
+      const sections = new Map();
+
+      items.forEach(item => {
+        const sectionName = item.sectionTitle || "Other Items";
+
+        if (!sections.has(sectionName)) {
+          sections.set(sectionName, []);
+        }
+
+        sections.get(sectionName).push(item);
       });
 
-      empty.style.display = visible === 0 ? "block" : "none";
+      sections.forEach((sectionItems, sectionName) => {
+        const section = document.createElement("section");
+        section.className = "section";
+
+        const heading = document.createElement("h2");
+        heading.className = "section-title";
+        heading.textContent = sectionName;
+
+        const grid = document.createElement("div");
+        grid.className = "products";
+
+        sectionItems.forEach(item => {
+          grid.appendChild(createProductCard(item));
+        });
+
+        section.append(heading, grid);
+        products.appendChild(section);
+      });
+    }
+
+    async function loadShop() {
+      try {
+        status.textContent = "● LOADING";
+        status.className = "status";
+
+        const response = await fetch(API_URL);
+
+        if (!response.ok) {
+          throw new Error("API tidak dapat diakses. Status: " + response.status);
+        }
+
+        const result = await response.json();
+
+        if (!result.data || !Array.isArray(result.data.sections)) {
+          throw new Error("Format data Item Shop tidak sesuai.");
+        }
+
+        const data = result.data;
+
+        // Ambil semua item dari seluruh section yang sedang tersedia.
+        // Section upcoming tidak ditampilkan karena belum bisa dibeli.
+        shopItems = [];
+
+        data.sections.forEach(section => {
+          if (section.upcoming === true) return;
+
+          (section.items || []).forEach(item => {
+            shopItems.push({
+              ...item,
+              sectionTitle: section.title || "Other Items"
+            });
+          });
+        });
+
+        // Tampilkan tanggal toko.
+        const dateParts = (data.shopDate || "").split("-");
+
+        if (dateParts.length === 3) {
+          const date = new Date(
+            Number(dateParts[0]),
+            Number(dateParts[1]) - 1,
+            Number(dateParts[2])
+          );
+
+          shopDate.textContent =
+            "Shop Date: " +
+            date.toLocaleDateString("id-ID", {
+              day: "numeric",
+              month: "long",
+              year: "numeric"
+            }) +
+            " • " +
+            shopItems.length.toLocaleString("id-ID") +
+            " items";
+        }
+
+        // Tampilkan status data.
+        if (data.stale === true) {
+          status.textContent = "● STALE DATA";
+          status.className = "status warning";
+        } else {
+          status.textContent = "● LIVE SHOP";
+          status.className = "status";
+        }
+
+        // Tampilkan sumber data resmi.
+        const attributionData = result.meta?.attribution;
+
+        const sourceLink = document.createElement("a");
+        sourceLink.href = attributionData?.url || "https://itemshop.gg";
+        sourceLink.textContent =
+          attributionData?.text || "Data from itemshop.gg";
+        sourceLink.target = "_blank";
+        sourceLink.rel = "noopener noreferrer";
+
+        attribution.innerHTML = "";
+        attribution.appendChild(sourceLink);
+
+        renderItems(shopItems);
+
+      } catch (error) {
+        status.textContent = "● ERROR";
+        status.className = "status error";
+
+        message.textContent =
+          "Gagal mengambil data Item Shop. Silakan coba muat ulang halaman.";
+
+        message.style.display = "block";
+
+        console.error(error);
+      }
+    }
+
+    // FITUR PENCARIAN
+    search.addEventListener("input", function () {
+      const keyword = search.value.toLowerCase().trim();
+
+      const filtered = shopItems.filter(item => {
+        const name = (item.name || "").toLowerCase();
+        const type = (item.type || "").toLowerCase();
+        const rarity = (item.rarity?.name || "").toLowerCase();
+        const section = (item.sectionTitle || "").toLowerCase();
+
+        return (
+          name.includes(keyword) ||
+          type.includes(keyword) ||
+          rarity.includes(keyword) ||
+          section.includes(keyword)
+        );
+      });
+
+      renderItems(filtered);
     });
+
+    // MUAT DATA ITEM SHOP
+    loadShop();
   </script>
 
 </body>
