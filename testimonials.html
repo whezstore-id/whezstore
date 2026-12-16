@@ -86,7 +86,7 @@ async function loadGallery() {
       image.className = "thumb";
       image.loading = "lazy";
       image.alt = "Testimoni pelanggan WHEZSTORE";
-      image.src = MEDIA + item.image;
+      image.src = item.image.startsWith("http") ? item.image : MEDIA + item.image;
       image.addEventListener("click", () => openPreview(image.src));
       image.onerror = () => { image.alt = "Foto tidak dapat dimuat"; };
       card.appendChild(image);
