@@ -1394,6 +1394,216 @@ select {
 }
 
 </style>
+<style>
+
+/* Premium polish untuk product cards WHEZSTORE */
+.products {
+  gap: 18px;
+}
+
+.product {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(160deg, #192b46 0%, #111e33 58%, #0e192b 100%);
+  border: 1px solid rgba(91, 121, 160, .28);
+  border-top: 2px solid var(--rarity-color, rgba(91, 121, 160, .4));
+  border-radius: 15px;
+  box-shadow: 0 8px 22px rgba(3, 10, 22, .24);
+  transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+}
+
+.product::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(255,255,255,.045), transparent 38%, rgba(75, 117, 170, .035));
+  z-index: 2;
+}
+
+.product:hover {
+  transform: translateY(-5px);
+  border-color: rgba(255, 184, 0, .72);
+  box-shadow: 0 13px 30px rgba(2, 8, 19, .42), 0 0 0 1px rgba(255, 184, 0, .10);
+}
+
+.product-image {
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(69, 103, 148, .32) 0%, rgba(25, 43, 70, .22) 43%, transparent 74%),
+    linear-gradient(180deg, #1a2b45 0%, #142239 100%);
+}
+
+.product-image .art-background {
+  filter: blur(20px) brightness(.42) saturate(.88);
+  opacity: .82;
+}
+
+.product-image .main-art {
+  padding: 10px;
+  transition: transform .28s ease, filter .28s ease;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .24));
+}
+
+.product:hover .product-image .main-art {
+  transform: scale(1.045);
+  filter: drop-shadow(0 11px 15px rgba(0, 0, 0, .34));
+}
+
+.product-info {
+  position: relative;
+  z-index: 3;
+  padding: 16px 17px 18px;
+  background: linear-gradient(180deg, rgba(20, 35, 57, .55), rgba(12, 24, 41, .88));
+}
+
+.product-info h3 {
+  color: #f4f7fc;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .22);
+}
+
+.price {
+  text-shadow: 0 2px 12px rgba(255, 184, 0, .12);
+}
+
+@media (max-width: 750px) {
+  .products { gap: 12px; }
+  .product { border-radius: 12px; }
+  .product-info { padding: 12px 12px 14px; }
+  .product-image .main-art { padding: 7px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product, .product-image .main-art { transition: none; }
+}
+
+</style>
+<style>
+
+/* Dynamic theme cards: warna mengikuti seri/kolaborasi atau rarity item */
+.product {
+  background:
+    linear-gradient(155deg,
+      rgba(var(--theme-rgb, 69, 101, 141), .28) 0%,
+      rgba(17, 30, 51, .96) 54%,
+      #0e192b 100%);
+  border-color: rgba(var(--theme-rgb, 69, 101, 141), .48);
+  border-top: 3px solid var(--theme-color, var(--rarity-color, #45658d));
+  box-shadow:
+    0 8px 22px rgba(3, 10, 22, .28),
+    inset 0 1px 0 rgba(255, 255, 255, .035);
+}
+
+.product:hover {
+  border-color: var(--theme-color, #ffb800);
+  box-shadow:
+    0 14px 32px rgba(2, 8, 19, .42),
+    0 0 22px rgba(var(--theme-rgb, 69, 101, 141), .2);
+}
+
+.product-image {
+  background:
+    radial-gradient(ellipse at 50% 48%,
+      rgba(var(--theme-rgb, 69, 101, 141), .58) 0%,
+      rgba(var(--theme-rgb, 69, 101, 141), .22) 42%,
+      transparent 76%),
+    linear-gradient(180deg,
+      rgba(var(--theme-rgb, 69, 101, 141), .28),
+      #142239);
+}
+
+.product-image .art-background {
+  filter: blur(20px) brightness(.58) saturate(1.18);
+  opacity: .92;
+}
+
+.product-image::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(135deg,
+    rgba(var(--theme-rgb, 69, 101, 141), .18),
+    transparent 58%,
+    rgba(5, 12, 24, .2));
+}
+
+.product-image .main-art {
+  z-index: 1;
+  filter: drop-shadow(0 9px 16px rgba(0, 0, 0, .28));
+}
+
+.product-info {
+  background: linear-gradient(180deg,
+    rgba(var(--theme-rgb, 69, 101, 141), .13),
+    rgba(12, 24, 41, .96));
+}
+
+</style>
+<style>
+
+/* Perbaikan: hilangkan blur pada artwork/background kartu agar warna tema jelas */
+.product-image .art-background {
+  filter: none !important;
+  opacity: .22 !important;
+  object-fit: cover;
+}
+
+.product-image {
+  background:
+    radial-gradient(ellipse at 50% 45%,
+      rgba(var(--theme-rgb, 69, 101, 141), .42) 0%,
+      rgba(var(--theme-rgb, 69, 101, 141), .18) 48%,
+      rgba(14, 25, 43, .96) 100%) !important;
+}
+
+.product-image .main-art {
+  filter: drop-shadow(0 8px 13px rgba(0, 0, 0, .28)) !important;
+}
+
+</style>
+<style>
+
+/* Tampilan artwork bersih: hilangkan bayangan dan gambar duplikat di belakang item */
+.product-image .art-background {
+  display: none !important;
+}
+
+.product-image .main-art,
+.product:hover .product-image .main-art,
+.product .main-art,
+.product:hover .main-art {
+  filter: none !important;
+  -webkit-filter: none !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.product-image .main-art {
+  transition: none !important;
+}
+
+</style>
+<style>
+
+/* Tombol menuju galeri testimoni */
+.testimonial-entry-wrap { margin: 0 0 22px; }
+.testimonial-entry {
+  display: flex; align-items: center; gap: 12px; width: fit-content;
+  max-width: 100%; padding: 12px 16px; border-radius: 12px;
+  color: #f5f8ff; text-decoration: none;
+  background: linear-gradient(110deg, #1b3556, #12243d);
+  border: 1px solid #36577f; transition: border-color .2s, transform .2s, background .2s;
+}
+.testimonial-entry:hover { border-color: #f5b900; transform: translateY(-2px); background: linear-gradient(110deg, #24466e, #172e4c); }
+.testimonial-entry-icon { display:grid; place-items:center; width:34px; height:34px; flex:0 0 34px; border-radius:10px; color:#17243a; background:#f5b900; font-size:20px; }
+.testimonial-entry strong { display:block; font-size:16px; line-height:1.2; }
+.testimonial-entry small { display:block; margin-top:3px; color:#b8c9df; font-size:12px; font-weight:400; }
+.testimonial-entry-arrow { margin-left:8px; color:#f5c542; font-size:19px; }
+@media(max-width:520px) { .testimonial-entry { width:100%; } }
+
+</style>
 </head>
 
 <body>
@@ -1517,6 +1727,14 @@ select {
         </div>
       </details>
     </section>
+
+    <div class="testimonial-entry-wrap">
+      <a class="testimonial-entry" href="testimonials.html" target="_blank" rel="noopener noreferrer">
+        <span class="testimonial-entry-icon" aria-hidden="true">★</span>
+        <span><strong>Galeri Testimoni</strong><small>Lihat pengalaman pelanggan WHEZSTORE</small></span>
+        <span class="testimonial-entry-arrow" aria-hidden="true">↗</span>
+      </a>
+    </div>
 
     <div class="shop-top">
       <h2>Item yang Tersedia untuk Digift Hari Ini</h2>
@@ -2237,6 +2455,69 @@ select {
     });
 
     // =====================================
+    // TEMA WARNA DINAMIS KARTU PRODUK
+    // =====================================
+
+    function getCardTheme(item) {
+      const itemName = String(item.name || "").toLowerCase();
+      const seriesName = String(
+        item.series?.name ||
+        item.series?.value ||
+        item.series?.title ||
+        ""
+      ).toLowerCase();
+      const identity = `${itemName} ${seriesName}`;
+
+      // Tema kolaborasi/seri khusus. Warna dipilih sebagai aksen visual,
+      // bukan klaim warna resmi dari API.
+      const themes = [
+        { match: /spongebob|bikini bottom/, color: "#168fd0" },
+        { match: /marvel|avengers|deadpool|spider.?man|iron man|x-men/, color: "#d93435" },
+        { match: /star wars|mandalorian|clone trooper/, color: "#9da9bd" },
+        { match: /dc comics|batman|superman|wonder woman|joker/, color: "#4269b2" },
+        { match: /naruto|dragon ball|anime legends/, color: "#e87932" },
+        { match: /icon series|icon series/, color: "#b45be0" },
+        { match: /gaming legends|resident evil|street fighter|god of war|halo/, color: "#4b9b78" },
+        { match: /lego/, color: "#e0a52e" }
+      ];
+
+      const specialTheme = themes.find(theme => theme.match.test(identity));
+      if (specialTheme) return specialTheme.color;
+
+      const rarityColor = item.rarity?.color;
+      if (
+        typeof rarityColor === "string" &&
+        /^#[0-9a-fA-F]{6}$/.test(rarityColor)
+      ) {
+        return rarityColor;
+      }
+
+      const rarityName = String(
+        item.rarity?.name || item.rarity?.value || ""
+      ).toLowerCase();
+
+      const rarityThemes = {
+        legendary: "#e89b3c",
+        epic: "#a45de0",
+        rare: "#398be0",
+        uncommon: "#55a85a",
+        common: "#9aa4b2",
+        mythic: "#e5bd45"
+      };
+
+      return rarityThemes[rarityName] || "#45658d";
+    }
+
+    function hexToRgb(hex) {
+      const clean = hex.replace("#", "");
+      return {
+        r: parseInt(clean.slice(0, 2), 16),
+        g: parseInt(clean.slice(2, 4), 16),
+        b: parseInt(clean.slice(4, 6), 16)
+      };
+    }
+
+    // =====================================
     // MEMBUAT KARTU PRODUK
     // =====================================
 
@@ -2248,15 +2529,15 @@ select {
       const card = document.createElement("div");
       card.className = "product";
 
-      // WARNA RARITY
-      const rarityColor = item.rarity?.color;
-
-      if (
-        typeof rarityColor === "string" &&
-        /^#[0-9a-fA-F]{6}$/.test(rarityColor)
-      ) {
-        card.style.setProperty("--rarity-color", rarityColor);
-      }
+      // WARNA KARTU MENGIKUTI TEMA ITEM / SERIES / RARITY
+      const themeColor = getCardTheme(item);
+      const themeRgb = hexToRgb(themeColor);
+      card.style.setProperty("--rarity-color", themeColor);
+      card.style.setProperty("--theme-color", themeColor);
+      card.style.setProperty(
+        "--theme-rgb",
+        `${themeRgb.r}, ${themeRgb.g}, ${themeRgb.b}`
+      );
 
       // AREA GAMBAR
       const imageBox = document.createElement("div");
